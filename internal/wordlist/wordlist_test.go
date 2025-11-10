@@ -27,7 +27,7 @@ type getRandomWordCase struct {
 }
 
 func TestWordList(t *testing.T) {
-	suite.Run(t, new(WordListTestSuite))
+	suite.Run(t, &WordListTestSuite{})
 }
 
 func (s *WordListTestSuite) SetupSuite() {
