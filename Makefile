@@ -12,7 +12,7 @@ vet:
 
 .PHONY: test
 test:
-	go test ./...
+	go test -cover -coverprofile=coverage.out ./...
 
 .PHONY: lint
 lint:
