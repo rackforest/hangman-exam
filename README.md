@@ -1,5 +1,7 @@
 ## Programming Assignment: Hangman Console Game in Go
 
+[![GitHub Action](https://github.com/gpeter77/hangman-exam/actions/workflows/check.yml/badge.svg)](https://github.com/gpeter77/hangman-exam/actions/workflows/check.yml)
+
 ### Objective:
 
 Develop a classic Hangman game using Go (Golang) for the console. The game's primary goal is to guess a hidden word by suggesting letters, one at a time. The game will only display the number of incorrect guesses made.
