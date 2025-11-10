@@ -1,3 +1,7 @@
+LINTER_MODULE := github.com/golangci/golangci-lint/cmd/golangci-lint@v1.64.8
+STATICTEST_MODULE := honnef.co/go/tools/cmd/staticcheck@v0.6.1
+GOSEC_MODULE := github.com/securego/gosec/v2/cmd/gosec@v2.22.10
+
 .PHONY: gofmt
 gofmt:
 	go fmt ./...
@@ -10,5 +14,17 @@ vet:
 test:
 	go test ./...
 
+.PHONY: lint
+lint:
+	go run $(LINTER_MODULE) run ./...
+
+.PHONY: statictest
+statictest:
+	go run $(STATICTEST_MODULE) ./...
+
+.PHONY: gosec
+gosec:
+	go run $(GOSEC_MODULE) ./...
+
 .PHHONY: check
-check: gofmt vet test
+check: gofmt vet lint statictest gosec test
