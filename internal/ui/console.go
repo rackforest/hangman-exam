@@ -28,6 +28,7 @@ type DisplayState struct {
 }
 
 type ConsoleUI struct {
+	messages Messages
 	//reader *bufio.Reader
 	writer io.Writer
 
@@ -38,36 +39,39 @@ type ConsoleUI struct {
 	bold   func(a ...interface{}) string
 }
 
-func NewConsoleUI(writer io.Writer) *ConsoleUI {
+func NewConsoleUI(writer io.Writer, messages Messages) *ConsoleUI {
 	return &ConsoleUI{
-		writer: writer,
-		green:  color.New(color.FgGreen, color.Bold).SprintFunc(),
-		red:    color.New(color.FgRed, color.Bold).SprintFunc(),
-		yellow: color.New(color.FgYellow).SprintFunc(),
-		cyan:   color.New(color.FgCyan).SprintFunc(),
-		bold:   color.New(color.Bold).SprintFunc(),
+		messages: messages,
+		writer:   writer,
+		green:    color.New(color.FgGreen, color.Bold).SprintFunc(),
+		red:      color.New(color.FgRed, color.Bold).SprintFunc(),
+		yellow:   color.New(color.FgYellow).SprintFunc(),
+		cyan:     color.New(color.FgCyan).SprintFunc(),
+		bold:     color.New(color.Bold).SprintFunc(),
 	}
 }
 
 func (ui *ConsoleUI) DisplayWelcome() {
 	ui.clearScreen()
-	ui.printf("%s\n", ui.bold("🎉 Welcome to Hangman! 🎉"))
+	ui.printf("%s\n", ui.bold(ui.messages.Welcome))
 	ui.printf("%s\n", separator)
 	pause(pauseDuration)
 }
 
 func (ui *ConsoleUI) Render(state DisplayState) {
 	ui.clearScreen()
-	ui.printf("%s\n", ui.bold("🎉 Welcome to Hangman! 🎉"))
+	ui.printf("%s\n", ui.bold(ui.messages.Welcome))
 	ui.printf("%s\n", separator)
 
-	ui.printf("%s %s\n", ui.bold("Word:"), ui.bold(state.WordDisplay))
+	ui.printf("%s %s\n", ui.bold(ui.messages.StatusWord), ui.bold(state.WordDisplay))
 
-	statusWrongMsg := fmt.Sprintf("Wrong guesses: %s/%s", ui.red(fmt.Sprintf("%d", state.WrongGuesses)), ui.bold(fmt.Sprintf("%d", state.MaxGuesses)))
+	statusWrongMsg := fmt.Sprintf(ui.messages.StatusWrong,
+		ui.red(fmt.Sprintf("%d", state.WrongGuesses)),
+		ui.bold(fmt.Sprintf("%d", state.MaxGuesses)))
 	ui.printf("%s\n", statusWrongMsg)
 
 	if len(state.WrongLetters) > 0 {
-		ui.printf("%s %s\n", ui.bold("Wrong letters:"), ui.red(string(state.WrongLetters)))
+		ui.printf("%s %s\n", ui.bold(ui.messages.StatusWrongLetters), ui.red(string(state.WrongLetters)))
 	}
 	ui.printf("%s\n", separator)
 }
