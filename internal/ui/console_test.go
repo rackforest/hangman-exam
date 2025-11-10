@@ -10,7 +10,9 @@ import (
 
 type ConsoleTestSuite struct {
 	suite.Suite
+	reader   *bytes.Reader
 	writer   *bytes.Buffer
+	ui       *ConsoleUI
 	messages Messages
 }
 
@@ -29,17 +31,17 @@ func (s *ConsoleTestSuite) SetupSuite() {
 
 func (s *ConsoleTestSuite) SetupTest() {
 	s.writer = new(bytes.Buffer)
+	s.reader = new(bytes.Reader)
+	s.ui = NewConsoleUI(s.reader, s.writer, s.messages)
 }
 
 func (s *ConsoleTestSuite) TestDisplayWelcome() {
-	ui := NewConsoleUI(s.writer, s.messages)
-	ui.DisplayWelcome()
+	s.ui.DisplayWelcome()
 	s.Equal("\x1b[2J\x1b[H🎉 Welcome to Hangman! 🎉\n--------------------\n", s.writer.String())
 }
 
 func (s *ConsoleTestSuite) TestRender() {
-	ui := NewConsoleUI(s.writer, s.messages)
-	ui.Render(DisplayState{
+	s.ui.Render(DisplayState{
 		WordDisplay:  "a____",
 		WrongGuesses: 3,
 		MaxGuesses:   10,
