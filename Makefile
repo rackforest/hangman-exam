@@ -12,7 +12,7 @@ vet:
 
 .PHONY: test
 test:
-	go test -cover -coverprofile=coverage.out ./...
+	go test -v -covermode=count -coverprofile=coverage.out ./...
 
 .PHONY: lint
 lint:
@@ -26,5 +26,5 @@ statictest:
 gosec:
 	go run $(GOSEC_MODULE) ./...
 
-.PHHONY: check
+.PHONY: check
 check: gofmt vet lint statictest gosec test
