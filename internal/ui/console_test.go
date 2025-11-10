@@ -2,6 +2,7 @@ package ui
 
 import (
 	"bytes"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/suite"
@@ -35,6 +36,9 @@ func (s *ConsoleTestSuite) TestRender() {
 		WrongLetters: []rune{'b', 'c'},
 		Status:       StatusRunning,
 	})
-	s.Equal("\x1b[2J\x1b[H🎉 Welcome to Hangman! 🎉\n--------------------\nWord: a____\nWrong guesses: 3/10\nWrong letters: bc\n--------------------\n",
-		s.writer.String())
+	expectedOutput := strings.Join([]string{
+		"\x1b[2J\x1b[H🎉 Welcome to Hangman! 🎉\n--------------------\n",
+		"Word: a____\nWrong guesses: 3/10\nWrong letters: bc\n--------------------\n",
+	}, "")
+	s.Equal(expectedOutput, s.writer.String())
 }
