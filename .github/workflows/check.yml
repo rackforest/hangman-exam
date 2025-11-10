@@ -1,18 +1,38 @@
 name: Go Quality Checks
 
-on:
-  push:
-    branches:
-      - "**"
+on: [push, pull_request]
 
 jobs:
 
-  lint:
+  quality-checks:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [ lint, vet, statictest, gosec, test ]
+
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
+
       - name: Run Linter
+        if: matrix.check == 'lint'
         run: make lint
+
+      - name: Check Static Analysis (go vet)
+        if: matrix.check == 'vet'
+        run: make vet
+
+      - name: Run Staticcheck
+        if: matrix.check == 'statictest'
+        run: make statictest
+
+      - name: Run Gosec
+        if: matrix.check == 'gosec'
+        run: make gosec
+
+      - name: Run tests
+        if: matrix.check == 'test'
+        run: make test
