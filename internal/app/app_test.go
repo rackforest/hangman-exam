@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/suite"
 
 	"hangman-exam/internal/game"
+	"hangman-exam/internal/ui"
 )
 
 // Ensure mocks implement their interfaces.
@@ -48,6 +49,9 @@ func (s *AppTestSuite) TestStart() {
 	app := &App{
 		game: s.mockGame,
 		ui:   s.mockUI,
+		messages: &ui.Messages{
+			QuitCommand: "quit",
+		},
 	}
 
 	s.Run("won", func() {
@@ -91,7 +95,7 @@ func (s *AppTestSuite) TestStart() {
 		s.mockGame.On("GetDisplayState").Return(winState).Once()
 		s.mockUI.On("Render", winState).Return().Once()
 		s.mockUI.On("DisplayQuitHint").Return().Once()
-		s.mockUI.On("GetGuess").Return("quit", nil).Once()
+		s.mockUI.On("GetGuess").Return("QUIT", nil).Once()
 		s.mockUI.On("DisplayQuitMessage").Return().Once()
 		err := app.Start()
 		s.NoError(err)
@@ -111,7 +115,7 @@ func (s *AppTestSuite) TestStart() {
 		s.mockGame.On("MakeGuess", "E").Return(error(game.ErrAlreadyGuessed)).Once()
 		s.mockUI.On("DisplayError", error(game.ErrAlreadyGuessed), "E").Return().Once()
 
-		s.mockUI.On("GetGuess").Return("exit", nil).Once()
+		s.mockUI.On("GetGuess").Return("QUIT", nil).Once()
 		s.mockUI.On("DisplayQuitMessage").Return().Once()
 
 		err := app.Start()

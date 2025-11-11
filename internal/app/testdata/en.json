@@ -10,6 +10,7 @@
   "errorInvalidLetter": "Input must be a letter from the allowed alphabet.",
   "quitMessage": "Goodbye!",
   "quitHint": "(Type 'quit' or 'exit' to stop the game)",
+  "quitCommand" : "quit",
   "statusWrong": "Wrong guesses: %s/%s",
   "statusWrongLetters": "Wrong letters:",
   "statusWord": "Word:",

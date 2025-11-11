@@ -27,8 +27,9 @@ type UI interface {
 }
 
 type App struct {
-	game Game
-	ui   UI
+	game     Game
+	ui       UI
+	messages *ui.Messages
 }
 
 func NewApp(config Config, reader io.Reader, writer io.Writer) (*App, error) {
@@ -49,8 +50,9 @@ func NewApp(config Config, reader io.Reader, writer io.Writer) (*App, error) {
 	}
 
 	app := &App{
-		game: game.NewGame(wl.GetRandomWord(), messages.Alphabet, config.MaxWrongGuesses),
-		ui:   ui.NewConsoleUI(reader, writer, *messages),
+		game:     game.NewGame(wl.GetRandomWord(), messages.Alphabet, config.MaxWrongGuesses),
+		ui:       ui.NewConsoleUI(reader, writer, *messages),
+		messages: messages,
 	}
 
 	return app, nil
@@ -62,6 +64,7 @@ func (a *App) Start() error {
 }
 
 func (a *App) mainLoop() error {
+	quitCommand := strings.ToUpper(a.messages.QuitCommand)
 	for {
 		currentState := a.game.GetDisplayState()
 		a.ui.Render(currentState)
@@ -77,7 +80,7 @@ func (a *App) mainLoop() error {
 			return fmt.Errorf("error reading input: %w", err)
 		}
 
-		if strings.ToLower(guess) == "quit" || strings.ToLower(guess) == "exit" {
+		if guess == quitCommand {
 			a.ui.DisplayQuitMessage()
 			break
 		}

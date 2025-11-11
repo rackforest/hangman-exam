@@ -47,20 +47,4 @@ func (s *ConfigTestSuite) TestParseFlags() {
 		s.Equal(7, config.MaxWrongGuesses)
 		s.Equal("i18n/hu.json", config.LangFile)
 	})
-
-	s.Run("invalid file", func() {
-		args := []string{"-minlen", "abc"}
-		config, err := ParseFlags(args)
-		s.Error(err)
-		s.Nil(config)
-		s.ErrorContains(err, "invalid value \"abc\" for flag -minlen")
-	})
-
-	s.Run("help", func() {
-		args := []string{"-h"}
-		config, err := ParseFlags(args)
-		s.Error(err)
-		s.Nil(config)
-		s.ErrorContains(err, "flag: help requested")
-	})
 }

@@ -18,7 +18,6 @@ type WordListParameters struct {
 	FileNames     []string
 	MinWordLength int
 	MaxWordLength int
-	// TODO: A profanity filter list may be useful
 }
 
 type WordList struct {

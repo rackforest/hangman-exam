@@ -17,6 +17,7 @@ type Messages struct {
 	WordWas             string `json:"wordWas"`
 	QuitMessage         string `json:"quitMessage"`
 	QuitHint            string `json:"quitHint"`
+	QuitCommand         string `json:"quitCommand"`
 	ErrorHeader         string `json:"errorHeader"`
 	ErrorInvalid        string `json:"errorInvalid"`
 	ErrorAlreadyGuessed string `json:"errorAlreadyGuessed"`
