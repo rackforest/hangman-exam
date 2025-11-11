@@ -7,6 +7,7 @@ import (
 
 	"hangman-exam/internal/game"
 	"hangman-exam/internal/ui"
+	"hangman-exam/internal/wordlist"
 )
 
 type App struct {
@@ -14,17 +15,26 @@ type App struct {
 	ui   *ui.ConsoleUI
 }
 
-func NewApp() (*App, error) {
-	g := game.NewGame("test", "abcdefghijklmnopqrstuvwxyz", 5)
-	messages, err := ui.LoadMessages("i18n/hu.json")
+func NewApp(config Config) (*App, error) {
+
+	wl, err := wordlist.NewWordList(wordlist.WordListParameters{
+		FileNames:     config.WordFiles,
+		MinWordLength: config.MinWordLen,
+		MaxWordLength: config.MaxWordLen,
+	})
+
+	if err != nil {
+		return nil, fmt.Errorf("failed to load word list: %w", err)
+	}
+
+	messages, err := ui.LoadMessages(config.LangFile)
 	if err != nil {
 		return nil, fmt.Errorf("failed to load messages: %w", err)
 	}
-	ui := ui.NewConsoleUI(os.Stdin, os.Stdout, *messages)
 
 	app := &App{
-		game: g,
-		ui:   ui,
+		game: game.NewGame(wl.GetRandomWord(), messages.Alphabet, config.MaxWrongGuesses),
+		ui:   ui.NewConsoleUI(os.Stdin, os.Stdout, *messages),
 	}
 
 	return app, nil
