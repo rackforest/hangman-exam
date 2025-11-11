@@ -7,6 +7,8 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/suite"
+
+	"hangman-exam/internal/game"
 )
 
 type ConsoleTestSuite struct {
@@ -52,7 +54,7 @@ func (s *ConsoleTestSuite) TestGetGuess() {
 
 	guess, err := s.ui.GetGuess()
 	s.Assert().NoError(err)
-	s.Assert().Equal("test", guess)
+	s.Assert().Equal("TEST", guess)
 	s.Assert().Contains(s.writer.String(), "Your guess")
 }
 
@@ -62,12 +64,12 @@ func (s *ConsoleTestSuite) TestDisplayWelcome() {
 }
 
 func (s *ConsoleTestSuite) TestRender() {
-	s.ui.Render(DisplayState{
+	s.ui.Render(game.DisplayState{
 		WordDisplay:  "a____",
 		WrongGuesses: 3,
 		MaxGuesses:   10,
 		WrongLetters: []rune{'b', 'c'},
-		Status:       StatusRunning,
+		Status:       game.StatusRunning,
 	})
 	expectedOutput := strings.Join([]string{
 		"\x1b[2J\x1b[H🎉 Welcome to Hangman! 🎉\n--------------------\n",
@@ -78,7 +80,7 @@ func (s *ConsoleTestSuite) TestRender() {
 
 func (s *ConsoleTestSuite) TestDisplayError() {
 	s.Run("already guessed", func() {
-		err := ErrAlreadyGuessed
+		err := game.ErrAlreadyGuessed
 		s.ui.DisplayError(err, "a")
 		output := s.writer.String()
 		s.Assert().Contains(output, "--------------------\n")
@@ -97,12 +99,12 @@ func (s *ConsoleTestSuite) TestDisplayError() {
 func (s *ConsoleTestSuite) TestDisplayResult() {
 
 	s.Run("win", func() {
-		state := DisplayState{
+		state := game.DisplayState{
 			WordDisplay:  "w o r d",
 			WrongGuesses: 0,
 			MaxGuesses:   7,
 			WrongLetters: []rune{},
-			Status:       StatusWon,
+			Status:       game.StatusWon,
 		}
 		s.ui.DisplayResult(state, "word")
 		output := s.writer.String()
@@ -113,12 +115,12 @@ func (s *ConsoleTestSuite) TestDisplayResult() {
 	})
 
 	s.Run("loss", func() {
-		state := DisplayState{
+		state := game.DisplayState{
 			WordDisplay:  "_ _ _ _",
 			WrongGuesses: 7,
 			MaxGuesses:   7,
 			WrongLetters: []rune{'a', 'b', 'c', 'd', 'e', 'f', 'g'},
-			Status:       StatusLost,
+			Status:       game.StatusLost,
 		}
 
 		s.ui.DisplayResult(state, "word")

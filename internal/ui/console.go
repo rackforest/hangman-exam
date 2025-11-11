@@ -9,32 +9,14 @@ import (
 	"time"
 
 	"github.com/fatih/color"
-)
 
-type GameStatus int
+	"hangman-exam/internal/game"
+)
 
 const (
 	separator     = "--------------------"
 	pauseDuration = 1 * time.Second
-
-	StatusRunning GameStatus = iota
-	StatusWon
-	StatusLost
 )
-
-var (
-	ErrAlreadyGuessed = errors.New("you already guessed that letter")
-	ErrInvalidLength  = errors.New("input must be one character")
-	ErrInvalidLetter  = errors.New("input must be a letter from the allowed alphabet")
-)
-
-type DisplayState struct {
-	WordDisplay  string
-	WrongGuesses int
-	MaxGuesses   int
-	WrongLetters []rune
-	Status       GameStatus
-}
 
 type ConsoleUI struct {
 	messages Messages
@@ -68,7 +50,7 @@ func (ui *ConsoleUI) DisplayWelcome() {
 	pause(pauseDuration)
 }
 
-func (ui *ConsoleUI) Render(state DisplayState) {
+func (ui *ConsoleUI) Render(state game.DisplayState) {
 	ui.clearScreen()
 	ui.printf("%s\n", ui.bold(ui.messages.Welcome))
 	ui.printf("%s\n", separator)
@@ -92,18 +74,18 @@ func (ui *ConsoleUI) GetGuess() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return strings.TrimSpace(input), nil
+	return strings.ToUpper(strings.TrimSpace(input)), nil
 }
 
 func (ui *ConsoleUI) DisplayError(err error, guess string) {
 	ui.printf("%s\n", separator)
 	var errMsg string
 	switch {
-	case errors.Is(err, ErrAlreadyGuessed):
+	case errors.Is(err, game.ErrAlreadyGuessed):
 		errMsg = fmt.Sprintf(ui.messages.ErrorAlreadyGuessed, []rune(guess)[0])
-	case errors.Is(err, ErrInvalidLength):
+	case errors.Is(err, game.ErrInvalidLength):
 		errMsg = ui.messages.ErrorInvalidLength
-	case errors.Is(err, ErrInvalidLetter):
+	case errors.Is(err, game.ErrInvalidLetter):
 		errMsg = ui.messages.ErrorInvalidLetter
 	default:
 		errMsg = fmt.Sprintf(ui.messages.ErrorInvalid, guess)
@@ -113,12 +95,12 @@ func (ui *ConsoleUI) DisplayError(err error, guess string) {
 	pause(pauseDuration)
 }
 
-func (ui *ConsoleUI) DisplayResult(state DisplayState, secretWord string) {
+func (ui *ConsoleUI) DisplayResult(state game.DisplayState, secretWord string) {
 	ui.Render(state)
 
-	if state.Status == StatusWon {
+	if state.Status == game.StatusWon {
 		ui.printf("%s\n", ui.green(ui.messages.WinMessage))
-	} else if state.Status == StatusLost {
+	} else if state.Status == game.StatusLost {
 		ui.printf("%s\n", ui.red(ui.messages.LoseMessage))
 		ui.printf(ui.messages.WordWas+"\n", ui.bold(secretWord))
 		ui.printf("\n")
