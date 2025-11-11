@@ -2,7 +2,7 @@ package app
 
 import (
 	"fmt"
-	"os"
+	"io"
 	"strings"
 
 	"hangman-exam/internal/game"
@@ -10,12 +10,28 @@ import (
 	"hangman-exam/internal/wordlist"
 )
 
-type App struct {
-	game *game.Game
-	ui   *ui.ConsoleUI
+type Game interface {
+	GetDisplayState() game.DisplayState
+	GetSecretWord() string
+	MakeGuess(guess string) error
 }
 
-func NewApp(config Config) (*App, error) {
+type UI interface {
+	DisplayWelcome()
+	Render(state game.DisplayState)
+	GetGuess() (string, error)
+	DisplayError(err error, guess string)
+	DisplayResult(state game.DisplayState, secretWord string)
+	DisplayQuitHint()
+	DisplayQuitMessage()
+}
+
+type App struct {
+	game Game
+	ui   UI
+}
+
+func NewApp(config Config, reader io.Reader, writer io.Writer) (*App, error) {
 
 	wl, err := wordlist.NewWordList(wordlist.WordListParameters{
 		FileNames:     config.WordFiles,
@@ -34,7 +50,7 @@ func NewApp(config Config) (*App, error) {
 
 	app := &App{
 		game: game.NewGame(wl.GetRandomWord(), messages.Alphabet, config.MaxWrongGuesses),
-		ui:   ui.NewConsoleUI(os.Stdin, os.Stdout, *messages),
+		ui:   ui.NewConsoleUI(reader, writer, *messages),
 	}
 
 	return app, nil

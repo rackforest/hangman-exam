@@ -8,7 +8,14 @@ import (
 )
 
 func main() {
-	a, err := app.NewApp()
+	config := app.Config{
+		WordFiles:       []string{"internal/wordlist/testdata/animals.txt", "internal/wordlist/testdata/fruits.txt"},
+		LangFile:        "i18n/en.json",
+		MinWordLen:      3,
+		MaxWordLen:      10,
+		MaxWrongGuesses: 5,
+	}
+	a, err := app.NewApp(config, os.Stdin, os.Stdout)
 	if err != nil {
 		fmt.Printf("Error initializing app: %v\n", err)
 		os.Exit(1)
