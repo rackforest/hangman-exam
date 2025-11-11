@@ -26,9 +26,15 @@ func (s *MessagesTestSuite) TestLoadMessages() {
 		}
 	})
 
-	s.Run("all en messages are loaded", func() {
+	s.Run("missing file", func() {
 		m, err := LoadMessages("qq")
 		s.ErrorContains(err, "could not open language file")
+		s.Nil(m)
+	})
+
+	s.Run("invalid file", func() {
+		m, err := LoadMessages("testdata/invalid_en.json")
+		s.ErrorContains(err, "could not parse language file")
 		s.Nil(m)
 	})
 

@@ -2,6 +2,7 @@ package ui
 
 import (
 	"bytes"
+	"errors"
 	"strings"
 	"testing"
 
@@ -10,7 +11,7 @@ import (
 
 type ConsoleTestSuite struct {
 	suite.Suite
-	reader   *bytes.Reader
+	reader   *strings.Reader
 	writer   *bytes.Buffer
 	ui       *ConsoleUI
 	messages Messages
@@ -22,17 +23,37 @@ func TestConsole(t *testing.T) {
 
 func (s *ConsoleTestSuite) SetupSuite() {
 	s.messages = Messages{
-		Welcome:            "🎉 Welcome to Hangman! 🎉",
-		StatusWord:         "Word:",
-		StatusWrong:        "Mistakes: %s/%s",
-		StatusWrongLetters: "Wrong letters:",
+		Welcome:             "🎉 Welcome to Hangman! 🎉",
+		StatusWord:          "Word:",
+		StatusWrong:         "Mistakes: %s/%s",
+		StatusWrongLetters:  "Wrong letters:",
+		PromptGuess:         "Your guess: ",
+		WinMessage:          "You won!",
+		LoseMessage:         "You lost!",
+		QuitMessage:         "Thanks for playing!",
+		QuitHint:            "Press Ctrl+C to quit",
+		ErrorAlreadyGuessed: "You already guessed %c",
+		ErrorInvalidLength:  "Invalid length",
+		ErrorInvalidLetter:  "Invalid letter",
+		ErrorInvalid:        "Invalid guess: %s",
+		WordWas:             "The word was: %s",
 	}
 }
 
 func (s *ConsoleTestSuite) SetupTest() {
-	s.writer = new(bytes.Buffer)
-	s.reader = new(bytes.Reader)
+	s.writer = &bytes.Buffer{}
+	s.reader = &strings.Reader{}
 	s.ui = NewConsoleUI(s.reader, s.writer, s.messages)
+}
+
+func (s *ConsoleTestSuite) TestGetGuess() {
+	s.reader = strings.NewReader("test\n")              // Re-initialize reader for specific input
+	s.ui = NewConsoleUI(s.reader, s.writer, s.messages) // Re-create UI with new reader
+
+	guess, err := s.ui.GetGuess()
+	s.Assert().NoError(err)
+	s.Assert().Equal("test", guess)
+	s.Assert().Contains(s.writer.String(), "Your guess")
 }
 
 func (s *ConsoleTestSuite) TestDisplayWelcome() {
@@ -53,4 +74,67 @@ func (s *ConsoleTestSuite) TestRender() {
 		"Word: a____\nMistakes: 3/10\nWrong letters: bc\n--------------------\n",
 	}, "")
 	s.Equal(expectedOutput, s.writer.String())
+}
+
+func (s *ConsoleTestSuite) TestDisplayError() {
+	s.Run("already guessed", func() {
+		err := ErrAlreadyGuessed
+		s.ui.DisplayError(err, "a")
+		output := s.writer.String()
+		s.Assert().Contains(output, "--------------------\n")
+		s.Assert().Contains(output, "You already guessed a\n")
+	})
+
+	s.Run("invalid", func() {
+		err := errors.New("some other error")
+		s.ui.DisplayError(err, "abc")
+		output := s.writer.String()
+		s.Assert().Contains(output, "--------------------\n")
+		s.Assert().Contains(output, "Invalid guess: abc\n")
+	})
+}
+
+func (s *ConsoleTestSuite) TestDisplayResult() {
+
+	s.Run("win", func() {
+		state := DisplayState{
+			WordDisplay:  "w o r d",
+			WrongGuesses: 0,
+			MaxGuesses:   7,
+			WrongLetters: []rune{},
+			Status:       StatusWon,
+		}
+		s.ui.DisplayResult(state, "word")
+		output := s.writer.String()
+		s.Assert().Contains(output, "You won!\n")
+		s.Assert().Contains(output, "Welcome to Hangman!")
+		s.Assert().Contains(output, "Word: w o r d")
+
+	})
+
+	s.Run("loss", func() {
+		state := DisplayState{
+			WordDisplay:  "_ _ _ _",
+			WrongGuesses: 7,
+			MaxGuesses:   7,
+			WrongLetters: []rune{'a', 'b', 'c', 'd', 'e', 'f', 'g'},
+			Status:       StatusLost,
+		}
+
+		s.ui.DisplayResult(state, "word")
+		output := s.writer.String()
+		s.Assert().Contains(output, "You lost!")
+		s.Assert().Contains(output, "The word was: word")
+		s.Assert().Contains(output, "Word: _ _ _ _")
+	})
+}
+
+func (s *ConsoleTestSuite) TestDisplayQuitHint() {
+	s.ui.DisplayQuitHint()
+	s.Assert().Contains(s.writer.String(), "Press Ctrl+C to quit")
+}
+
+func (s *ConsoleTestSuite) TestDisplayQuitMessage() {
+	s.ui.DisplayQuitMessage()
+	s.Assert().Contains(s.writer.String(), "Thanks for playing!")
 }
