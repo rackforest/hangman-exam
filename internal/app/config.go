@@ -2,7 +2,6 @@ package app
 
 import (
 	"flag"
-	"os"
 	"strings"
 )
 
@@ -14,7 +13,7 @@ type Config struct {
 	LangFile        string
 }
 
-func ParseFlags() (*Config, error) {
+func ParseFlags(args []string) (*Config, error) {
 	fs := flag.NewFlagSet("hangman", flag.ContinueOnError)
 
 	wordFiles := fs.String("file", "data/fruits.txt", "Path to the word list file (can be comma-separated list of files).")
@@ -23,7 +22,7 @@ func ParseFlags() (*Config, error) {
 	maxWrongGuesses := fs.Int("mistakes", 10, "Maximum number of allowed wrong guesses.")
 	langFile := fs.String("lang", "i18n/en.json", "UI language file (e.g. 'i18n/en.json' or 'i18n/hu.json'').")
 
-	if err := fs.Parse(os.Args[1:]); err != nil {
+	if err := fs.Parse(args); err != nil {
 		return nil, err
 	}
 
