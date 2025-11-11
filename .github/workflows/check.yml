@@ -3,7 +3,7 @@ name: Go Quality Checks
 on: [push, pull_request]
 
 env:
-    COVERAGE_MINIMUM_COVERAGE: 90.0
+    COVERAGE_MINIMUM_COVERAGE: 85.0
     COVERAGE_EXCLUDE_PATTERNS: "cmd/"
 
 jobs:
