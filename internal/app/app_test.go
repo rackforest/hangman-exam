@@ -1,6 +1,7 @@
 package app
 
 import (
+	"path/filepath"
 	"testing"
 
 	"github.com/stretchr/testify/mock"
@@ -31,11 +32,11 @@ func (s *AppTestSuite) SetupTest() {
 
 func (s *AppTestSuite) TestNewApp() {
 	app, err := NewApp(Config{
-		WordFiles:       []string{"testdata/animals.txt"},
+		WordFiles:       []string{filepath.Join("testdata", "animals.txt")},
 		MinWordLen:      0,
 		MaxWordLen:      0,
 		MaxWrongGuesses: 0,
-		LangFile:        "testdata/en.json",
+		LangFile:        filepath.Join("testdata", "en.json"),
 	},
 		nil,
 		nil,
@@ -112,7 +113,7 @@ func (s *AppTestSuite) TestStart() {
 		s.mockUI.On("Render", winState).Return().Times(2)
 		s.mockUI.On("DisplayQuitHint").Return().Times(2)
 		s.mockUI.On("GetGuess").Return("E", nil).Once()
-		s.mockGame.On("MakeGuess", "E").Return(error(game.ErrAlreadyGuessed)).Once()
+		s.mockGame.On("MakeGuess", "E").Return(game.ErrAlreadyGuessed).Once()
 		s.mockUI.On("DisplayError", error(game.ErrAlreadyGuessed), "E").Return().Once()
 
 		s.mockUI.On("GetGuess").Return("QUIT", nil).Once()
