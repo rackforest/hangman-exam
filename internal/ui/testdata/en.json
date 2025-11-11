@@ -1,0 +1,19 @@
+{
+  "welcome": "🎉 Welcome to Hangman! 🎉",
+  "promptGuess": "Guess a letter:",
+  "winMessage": "✨ Congratulations, you win! ✨",
+  "loseMessage": "💀 Oh no, you lose! 💀",
+  "wordWas": "The word was: %s",
+  "errorInvalid": "Invalid guess: %v. Try again.",
+  "errorAlreadyGuessed": "You already guessed '%c'",
+  "errorInvalidLength": "Input must be one character.",
+  "errorInvalidLetter": "Input must be a letter from the allowed alphabet.",
+  "quitMessage": "Goodbye!",
+  "quitCommand": "quit",
+  "quitHint": "(Type 'quit' to stop the game)",
+  "statusWrong": "Wrong guesses: %s/%s",
+  "statusWrongLetters": "Wrong letters:",
+  "statusWord": "Word:",
+  "errorHeader": "Error:",
+  "alphabet": "abcdefghijklmnopqrstuvwxyz"
+}

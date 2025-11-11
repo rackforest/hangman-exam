@@ -1,0 +1,19 @@
+{
+  "welcome": "🎉 Üdv a Hangman játékban! 🎉",
+  "promptGuess": "Tippelj egy betűt:",
+  "winMessage": "✨ Gratulálok, nyertél! ✨",
+  "loseMessage": "💀 Sajnos vesztettél! 💀",
+  "wordWas": "A szó a következő volt: %s",
+  "errorInvalid": "Érvénytelen tipp: %v. Próbáld újra.",
+  "errorAlreadyGuessed": "Ezt a betűt ('%c') már tippelted",
+  "errorInvalidLength": "A bemenetnek egy karakternek kell lennie.",
+  "errorInvalidLetter": "A bemenetnek a megengedett ábécé egy betűjének kell lennie.",
+  "quitMessage": "Viszlát!",
+  "quitHint": "(Írd be, hogy 'kilépés' a játék befejezéséhez)",
+  "statusWrong": "Hibás tippek: %s/%s",
+  "statusWrongLetters": "Hibás betűk:",
+  "statusWord": "Szó:",
+  "errorHeader": "Hiba:",
+  "alphabet": "aábcdeéfghiíjklmnoóöőpqrstuúüűvwxyz",
+  "quitCommand": "kilépés"
+}
