@@ -21,7 +21,7 @@ func ParseFlags() (*Config, error) {
 	minLen := fs.Int("minlen", 4, "Minimum word length.")
 	maxLen := fs.Int("maxlen", 0, "Maximum word length (0 means no limit).")
 	maxWrongGuesses := fs.Int("mistakes", 10, "Maximum number of allowed wrong guesses.")
-	langFile := fs.String("lang", "en", "UI language file (e.g. 'i18n/en.json' or 'i18n/hu.json'').")
+	langFile := fs.String("lang", "i18n/en.json", "UI language file (e.g. 'i18n/en.json' or 'i18n/hu.json'').")
 
 	if err := fs.Parse(os.Args[1:]); err != nil {
 		return nil, err
